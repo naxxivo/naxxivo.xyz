@@ -119,8 +119,37 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productId, onNavi
   
   const fallbackImage = `https://picsum.photos/seed/${product.id}/600/600`;
 
+  const productSchema = {
+    '@context': 'https://schema.org/',
+    '@type': 'Product',
+    name: product.name,
+    image: product.image_url || fallbackImage,
+    description: product.description,
+    sku: product.id,
+    brand: {
+      '@type': 'Brand',
+      name: 'NaxStore',
+    },
+    offers: {
+      '@type': 'Offer',
+      url: window.location.href,
+      priceCurrency: 'USD',
+      price: product.price.toFixed(2),
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+    },
+    aggregateRating: totalReviews > 0 ? {
+      '@type': 'AggregateRating',
+      ratingValue: averageRating.toFixed(1),
+      reviewCount: totalReviews,
+    } : undefined,
+  };
+
   return (
     <div className="animate-fade-in">
+        <script type="application/ld+json">
+          {JSON.stringify(productSchema)}
+        </script>
         <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
             <button onClick={onNavigateBack} className="text-sm font-medium text-yellow-600 hover:text-yellow-800 mb-6">
                 &larr; Back to Products

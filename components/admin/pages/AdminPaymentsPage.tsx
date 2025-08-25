@@ -10,7 +10,7 @@ type PaymentWithDetails = ManualPayment & {
 const fetchPendingPayments = async (): Promise<PaymentWithDetails[]> => {
   const { data, error } = await supabase
     .from('manual_payments')
-    .select('*, profiles:user_id(name)') // EXPLICIT JOIN HINT - Removed email
+    .select('*, profiles!user_id(name)')
     .eq('status', 'pending')
     .order('created_at', { ascending: true });
   if (error) throw error;

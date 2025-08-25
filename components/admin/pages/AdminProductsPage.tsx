@@ -12,6 +12,7 @@ const ProductForm: React.FC<{
 }> = ({ product, categories, onClose, onSave }) => {
     const [formData, setFormData] = useState({
         name: product?.name || '', description: product?.description || '', price: product?.price || 0,
+        original_price: product?.original_price || 0,
         stock_quantity: product?.stock_quantity || 0, category_id: product?.category_id || '', is_active: product?.is_active ?? true,
     });
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -44,7 +45,13 @@ const ProductForm: React.FC<{
                 const { data } = supabase.storage.from('products').getPublicUrl(fileName);
                 imageUrl = data.publicUrl;
             }
-            const payload = { ...formData, price: Number(formData.price), stock_quantity: Number(formData.stock_quantity), image_url: imageUrl };
+            const payload = { 
+                ...formData, 
+                price: Number(formData.price), 
+                original_price: Number(formData.original_price) > Number(formData.price) ? Number(formData.original_price) : null,
+                stock_quantity: Number(formData.stock_quantity), 
+                image_url: imageUrl 
+            };
             if (product) {
                 const { error } = await supabase.from('products').update(payload).eq('id', product.id);
                 if (error) throw error;
@@ -69,9 +76,13 @@ const ProductForm: React.FC<{
                         {error && <p className="md:col-span-2 text-sm text-red-600 bg-red-100 p-3 rounded-lg">{error}</p>}
                         <div className="md:col-span-2"><label htmlFor="name" className="text-sm font-medium text-gray-700 block mb-2">Product Name</label><input type="text" name="name" id="name" value={formData.name} onChange={handleInputChange} required className="w-full input"/></div>
                         <div className="md:col-span-2"><label htmlFor="description" className="text-sm font-medium text-gray-700 block mb-2">Description</label><textarea name="description" id="description" value={formData.description} onChange={handleInputChange} rows={4} className="w-full input"></textarea></div>
-                        <div><label htmlFor="price" className="text-sm font-medium text-gray-700 block mb-2">Price</label><input type="number" name="price" id="price" value={formData.price} onChange={handleInputChange} required min="0" step="0.01" className="w-full input"/></div>
+                        
+                        <div><label htmlFor="original_price" className="text-sm font-medium text-gray-700 block mb-2">Original Price (Optional)</label><input type="number" name="original_price" id="original_price" value={formData.original_price || ''} onChange={handleInputChange} min="0" step="0.01" className="w-full input" placeholder="e.g., 99.99"/></div>
+                        <div><label htmlFor="price" className="text-sm font-medium text-gray-700 block mb-2">Sale Price</label><input type="number" name="price" id="price" value={formData.price} onChange={handleInputChange} required min="0" step="0.01" className="w-full input"/></div>
+
                         <div><label htmlFor="stock_quantity" className="text-sm font-medium text-gray-700 block mb-2">Stock Quantity</label><input type="number" name="stock_quantity" id="stock_quantity" value={formData.stock_quantity} onChange={handleInputChange} required min="0" className="w-full input"/></div>
-                        <div className="md:col-span-2"><label htmlFor="category_id" className="text-sm font-medium text-gray-700 block mb-2">Category</label><select name="category_id" id="category_id" value={formData.category_id} onChange={handleInputChange} required className="w-full input"><option value="" disabled>Select a category</option>{categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+                        <div><label htmlFor="category_id" className="text-sm font-medium text-gray-700 block mb-2">Category</label><select name="category_id" id="category_id" value={formData.category_id} onChange={handleInputChange} required className="w-full input"><option value="" disabled>Select a category</option>{categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}</select></div>
+                        
                         <div className="md:col-span-2"><label className="text-sm font-medium text-gray-700 block mb-2">Product Image</label><div className="flex items-center gap-4">{imagePreview && <img src={imagePreview} alt="Preview" className="h-20 w-20 rounded-lg object-cover bg-gray-100" />}<input type="file" accept="image/*" onChange={handleFileChange} className="text-sm" /></div></div>
                         <div className="md:col-span-2 flex items-center"><input type="checkbox" name="is_active" id="is_active" checked={formData.is_active} onChange={handleInputChange} className="h-4 w-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500" /><label htmlFor="is_active" className="ml-2 block text-sm text-gray-900">Product is Active</label></div>
                     </div>
